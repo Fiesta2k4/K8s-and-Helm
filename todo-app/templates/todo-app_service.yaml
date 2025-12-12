@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.todoApp.name | default "todo-app" }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.todoApp.name | default "todo-app" }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ .Values.todoApp.name | default "todo-app" }}
+  ports:
+    - name: http
+      port: {{ .Values.todoApp.servicePort }}
+      targetPort: {{ .Values.todoApp.containerPort }}

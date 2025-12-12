@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.mongoExpress.name | default "mongo-express" }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.mongoExpress.name | default "mongo-express" }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ .Values.mongoExpress.name | default "mongo-express" }}
+  ports:
+    - name: http
+      port: {{ .Values.mongoExpress.port }}
+      targetPort: {{ .Values.mongoExpress.port }}

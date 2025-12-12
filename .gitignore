@@ -1,0 +1,28 @@
+# Ignore TLS private keys and certs
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+
+# Kubernetes secret files and local overrides
+secret*.yaml
+secrets/*.yaml
+**/secret*.yaml
+
+# kubeconfig and cluster credentials
+/kubeconfig
+kubeconfig
+
+# IDE / OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Helm local files
+.helmignore
+.tgz
+
+# Ignore chart values that may contain secrets
+todo-app/values.yaml
+

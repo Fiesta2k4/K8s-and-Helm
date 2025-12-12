@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.todoApp.name | default "todo-app" }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.todoApp.name | default "todo-app" }}
+spec:
+  replicas: {{ .Values.todoApp.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.todoApp.name | default "todo-app" }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.todoApp.name | default "todo-app" }}
+    spec:
+      containers:
+        - name: {{ .Values.todoApp.name | default "todo-app" }}
+          image: "{{ .Values.todoApp.image }}:{{ .Values.todoApp.tag }}"
+          imagePullPolicy: {{ .Values.todoApp.imagePullPolicy | default "IfNotPresent" }}
+          ports:
+            - containerPort: {{ .Values.todoApp.containerPort }}
+          env:
+            - name: MONGO_URL
+              value: {{ .Values.todoApp.mongoUrl | quote }}
+          livenessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.todoApp.containerPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.todoApp.containerPort }}
+            initialDelaySeconds: 5
+            periodSeconds: 10

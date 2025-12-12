@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.mongoExpress.name | default "mongo-express" }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.mongoExpress.name | default "mongo-express" }}
+spec:
+  replicas: {{ .Values.mongoExpress.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.mongoExpress.name | default "mongo-express" }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.mongoExpress.name | default "mongo-express" }}
+    spec:
+      containers:
+        - name: {{ .Values.mongoExpress.name | default "mongo-express" }}
+          image: "{{ .Values.mongoExpress.image }}:{{ .Values.mongoExpress.tag }}"
+          imagePullPolicy: {{ .Values.mongoExpress.imagePullPolicy | default "IfNotPresent" }}
+          ports:
+            - containerPort: {{ .Values.mongoExpress.port }}
+          env:
+            - name: ME_CONFIG_MONGODB_URL
+              value: {{ .Values.mongoExpress.mongodbUrl | quote }}
+            - name: ME_CONFIG_MONGODB_ADMINUSERNAME
+              value: {{ .Values.mongo.rootUsername | quote }}
+            - name: ME_CONFIG_MONGODB_ADMINPASSWORD
+              value: {{ .Values.mongo.rootPassword | quote }}
+            - name: ME_CONFIG_BASICAUTH_ENABLED
+              value: "{{ .Values.mongoExpress.basicAuth.enabled }}"
+            - name: ME_CONFIG_BASICAUTH_USERNAME
+              value: {{ .Values.mongoExpress.basicAuth.username | quote }}
+            - name: ME_CONFIG_BASICAUTH_PASSWORD
+              value: {{ .Values.mongoExpress.basicAuth.password | quote }}

@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.mongo.name | default "mongo" }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    app: {{ .Values.mongo.name | default "mongo" }}
+spec:
+  replicas: {{ .Values.mongo.replicas }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: {{ .Values.mongo.name | default "mongo" }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.mongo.name | default "mongo" }}
+    spec:
+      containers:
+        - name: {{ .Values.mongo.name | default "mongo" }}
+          image: "{{ .Values.mongo.image }}:{{ .Values.mongo.tag }}"
+          imagePullPolicy: {{ .Values.mongo.imagePullPolicy | default "IfNotPresent" }}
+          ports:
+            - containerPort: {{ .Values.mongo.service.port }}
+          env:
+            - name: MONGO_INITDB_ROOT_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secret.name }}
+                  key: MONGO_ROOT_USERNAME
+            - name: MONGO_INITDB_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secret.name }}
+                  key: MONGO_ROOT_PASSWORD
+          volumeMounts:
+            - name: mongo-data
+              mountPath: /data/db
+      volumes:
+        - name: mongo-data
+          persistentVolumeClaim:
+            claimName: {{ .Values.pvc.claimName }}
